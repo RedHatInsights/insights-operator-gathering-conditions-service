@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/BurntSushi/toml v1.6.0
-	github.com/RedHatInsights/insights-operator-utils v1.28.0
+	github.com/RedHatInsights/insights-operator-utils v1.29.0
 	github.com/Unleash/unleash-go-sdk/v6 v6.5.1
 	github.com/blang/semver/v4 v4.0.0
 	github.com/gorilla/handlers v1.5.2
@@ -39,7 +39,6 @@ require (
 	github.com/aws/smithy-go v1.28.10 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
-	github.com/getkin/kin-openapi v0.153.0 // indirect
 	github.com/getsentry/sentry-go/zerolog v0.50.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
