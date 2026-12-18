@@ -60,27 +60,9 @@ objects:
             enabled: true
         podSpec:
           env:
-            - name: INSIGHTS_OPERATOR_CONDITIONAL_SERVICE_CONFIG_FILE
+            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE_CONFIG_FILE
               value: /data/config.toml
-
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__CANARY__UNLEASH_ENABLED
-              value: ${UNLEASH_ENABLED}
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__CANARY__UNLEASH_URL
-              value: ${UNLEASH_URL}
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__CANARY__UNLEASH_TOKEN
-              value: ${UNLEASH_TOKEN}
-
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__LOGGING__LOG_LEVEL
-              value: ${LOG_LEVEL}
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__LOGGING__LOGGING_TO_SENTRY_ENABLED
-              value: ${SENTRY_ENABLED}
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__LOGGING__LOGGING_TO_CLOUD_WATCH_ENABLED
-              value: ${LOGGING_TO_CLOUD_WATCH_ENABLED}
-
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__CLOUDWATCH__DEBUG
-              value: ${CLOUDWATCH_DEBUG}
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__CLOUDWATCH__STREAM_NAME
-              value: ${IOGCS_LOG_STREAM}
+            # Secrets stay as env overrides; non-secret config lives in the ConfigMap below.
             - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__CLOUDWATCH__LOG_GROUP
               valueFrom:
                 secretKeyRef:
@@ -105,15 +87,12 @@ objects:
                   name: cloudwatch
                   key: aws_secret_access_key
                   optional: true
-
             - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__SENTRY__DSN
               valueFrom:
                 secretKeyRef:
                   key: dsn
                   name: io-gathering-conditions-dsn
                   optional: true
-            - name: INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE__SENTRY__ENVIRONMENT
-              value: ${ENV_NAME}
 
           image: ${IMAGE}:${IMAGE_TAG}
           livenessProbe:
@@ -164,23 +143,32 @@ objects:
       use_https = false
       enable_cors = false
 
+      [auth]
+      enabled = false
+      type = "jwt"
+
       [storage]
       rules_path = "/conditions"
       remote_configurations = "/remote-configurations"
 
       [canary]
-      unleash_enabled = false
-      unleash_url = ""
-      unleash_token = ""
+      unleash_enabled = ${UNLEASH_ENABLED}
+      unleash_url = "${UNLEASH_URL}"
+      unleash_token = "${UNLEASH_TOKEN}"
+      unleash_app = "default"
+      unleash_toggle = "insights-operator-gathering-conditions-service"
 
       [logging]
-      log_level = ""
-      logging_to_sentry_enabled = false
-      logging_to_cloud_watch_enabled = false
+      debug = false
+      log_level = "${LOG_LEVEL}"
+      use_stderr = false
+      logging_to_sentry_enabled = ${SENTRY_ENABLED}
+      logging_to_cloud_watch_enabled = ${LOGGING_TO_CLOUD_WATCH_ENABLED}
+      logging_to_kafka_enabled = false
 
       [cloudwatch]
-      debug = false
-      stream_name = ""
+      debug = ${CLOUDWATCH_DEBUG}
+      stream_name = "${IOGCS_LOG_STREAM}"
       aws_region = ""
       log_group = ""
       aws_access_id = ""
@@ -188,7 +176,7 @@ objects:
 
       [sentry]
       dsn = ""
-      environment = ""
+      environment = "${ENV_NAME}"
 
 - kind: Service
   apiVersion: v1

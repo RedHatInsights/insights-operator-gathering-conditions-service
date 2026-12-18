@@ -43,8 +43,7 @@ RUN make build && \
 ###################
 FROM registry.access.redhat.com/ubi9/ubi-micro:latest
 
-# copy the service
-COPY --from=builder /opt/app-root/src/config.toml /config.toml
+# copy the service (deployed config is mounted from ClowdApp ConfigMap)
 COPY --from=builder /opt/app-root/src/insights-operator-gathering-conditions-service .
 COPY --from=builder /opt/app-root/src/openapi.json .
 

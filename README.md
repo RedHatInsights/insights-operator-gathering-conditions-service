@@ -85,7 +85,7 @@ Service provides option of canary rollout for new version of configurations. The
 
 ## Configure
 
-Configuration is done by `toml` config, taking the `config.toml` in the working directory if no other configuration is provided. This can be overriden by `INSIGHTS_OPERATOR_CONDITIONAL_SERVICE_CONFIG_FILE` environment variable.
+Configuration is done by `toml` config, taking the `config.toml` in the working directory if no other configuration is provided. In OpenShift the ClowdApp mounts a parameterized ConfigMap at `/data/config.toml` and sets `INSIGHTS_OPERATOR_GATHERING_CONDITIONS_SERVICE_CONFIG_FILE` to that path. Locally you can override the path with the same environment variable.
 
 You can also override specific configuration options by setting specific
 environment variables in this form:
